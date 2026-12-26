@@ -129,37 +129,54 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 .role{font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:3px 10px;box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
 .team{align-items:stretch}.tm h3{font-size:16px;min-height:2lh;display:grid;place-items:center}.tm p{font-size:13.5px}
 .tm .glass{margin-top:auto;padding:6px 14px;font-size:12px;border-radius:99px}
+.team{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 2px 16px;scrollbar-width:thin}
+.team>.tm{flex:0 0 min(300px,82%);scroll-snap-align:start;box-sizing:border-box}
+.tm .av{width:92px;height:92px;flex:none;border-radius:20px;font-size:40px}
+.av>img:first-child{width:100%;height:100%;object-fit:cover}
+.tm .glass{margin-top:auto}
+.tnav{display:flex;justify-content:flex-end;gap:10px}
+.tnav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font-size:22px;cursor:pointer}
+.tnav button:hover{border-color:#F59E0B}.tnav button:disabled{opacity:.3;cursor:default}
+@media (min-width:1100px){.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.tnav{display:none}}
+@media (prefers-reduced-motion:reduce){.team{scroll-behavior:auto}}
 </style>
+<div class="tnav"><button type="button" data-d="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-d="1" aria-label="Next">&rsaquo;</button></div>
 <div class="team">
 <article class="card tm" style="--c:#F59E0B">
 <span class="av"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABIUlEQVR4nOXbMUosQRRG4dP/tJGduoExf7gPIxGMxMRsViRMbPhC92AoChOIDsiAK9CoGTQzvAV20ML50kNdqqLqDqrb7XZfiAW5IBfkglyQC3JBrp86YL/fl32xWPzp+UEuyAW5IBfkglyQC3JBLsgFuSAX5IJckOun/m+P4zhpfcvU+a3zBbkgF+SCXJALckGub92zLavVquzr9XrW+a3zBbkgF+SCXJALckGub92T79cXZb98fin7MAy/2tjP/Kf7sr9dnZX96Oa27EEuyAW5IBfkglyQ6zabTfle4Pigfk7w8fhQ9sPTc6b4vPtf9uHfSdlfx67sQS7IBbkgF+SCXJDrWt8BLcvlkjltt9tJ64NckAtyQS7IBbnMvYG5fQNcCEC6XCO+/gAAAABJRU5ErkJggg==" alt="Mewrix15 avatar"><img src="https://moon-avatar.moonmcnetwork895.workers.dev/1506999810262171740" alt="Mewrix15 avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Laknula Wijesinghe (Mewrix15)</h3>
-<span class="role">LEAD DEVELOPER &amp; 2ND FOUNDER</span>
-<p>Builds Moon Client: FPS boost, dual login, auto-updater and MoonMC infrastructure.</p>
+<span class="role">FOUNDER OF MOON CLIENT &amp; 2ND FOUNDER OF MOONMC</span>
+<p>Founder and Lead Developer of Moon Client, and 2nd Founder of MoonMC Network. Builds the entire ecosystem from the ground up&mdash;including high-FPS Electron launcher architecture, HUD Studio, Velocity/Purpur server infrastructure, custom Java plugins, Discord bots, and AI community tools.</p>
 <a class="glass" href="https://mewrix15.github.io" target="_blank" rel="noopener">mewrix15.github.io</a>
 </article>
 <article class="card tm" style="--c:#8B5CF6">
 <span class="av">H<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1303009861008756832" alt="Hansaka avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Hansaka</h3>
-<span class="role">NETWORK OWNER</span>
-<p>Founder and Owner of the MoonMC Network &mdash; leading server vision, community growth, and player experience.</p>
+<span class="role">FOUNDER &amp; NETWORK OWNER</span>
+<p>Primary Owner and Founder of MoonMC Network holding full network authority. Drives the overall server vision, executive operations, community growth, and player experience across the network.</p>
 <a class="glass" href="#server">mc.moonmc.lk</a>
 </article>
 <article class="card tm" style="--c:#38BDF8">
-<span class="av">M<img src="https://mc-heads.net/avatar/Mystic/64" alt="Mystic avatar" onerror="this.remove()"></span>
+<span class="av">M<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1440288351562236029" alt="Mystic avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Mystic (Death)</h3>
 <span class="role">2ND FOUNDER</span>
-<p>Co-founder of the MoonMC Network &mdash; managing server operations, events, and community management.</p>
+<p>Co-Founder of MoonMC Network, widely known across the community as Death. Commands high-level server operations, major network events, staff coordination, and community management.</p>
 <a class="glass" href="https://discord.moonmc.lk" target="_blank" rel="noopener">discord.moonmc.lk</a>
 </article>
 <article class="card tm" style="--c:#EC4899">
 <span class="av">P<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1390643530732408853" alt="Cyber Pramu avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Cyber Pramu</h3>
 <span class="role">CLIENT DEVELOPER &amp; MEDIA DIRECTOR</span>
-<p>Helps build Moon Client and leads MoonMC media.</p>
+<p>Core Client Developer and Media Director for Moon Client. Powers client-side development, feature testing, and quality assurance while leading creative media production, trailers, and visual branding.</p>
 <a class="glass" href="https://discord.moonmc.lk" target="_blank" rel="noopener">discord.moonmc.lk</a>
 </article>
 </div>
+<script>
+(()=>{const t=document.querySelector(".team"),b=[...document.querySelectorAll(".tnav button")];
+const sync=()=>{b[0].disabled=t.scrollLeft<4;b[1].disabled=t.scrollLeft>t.scrollWidth-t.clientWidth-4};
+b.forEach(x=>x.onclick=()=>t.scrollBy({left:x.dataset.d*(t.firstElementChild.offsetWidth+16)}));
+t.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);sync();})();
+</script>
 </section>
 <section>
 <h2>FAQ</h2>
