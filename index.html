@@ -81,11 +81,12 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 <div class="card" id="win">
 <div class="title"><span>Moon Client</span><span>Interactive preview</span></div>
 <div class="body">
-<div class="tabs"><button class="sel">Home</button><button>FPS Mods</button><button>Versions</button></div>
+<div class="tabs"><button class="sel">Home</button><button>HUD Studio</button><button>Modpacks</button><button>FPS Boost</button></div>
 <div class="pane">
 <div data-p="Home"><h3>Ready to play</h3><p>Join mc.moonmc.lk</p><button class="sw" aria-pressed="true">High CPU Priority<i></i></button><button class="sw" aria-pressed="true">G1GC Optimizer<i></i></button><button class="sw" aria-pressed="false">Low-End Mode<i></i></button></div>
-<div data-p="FPS Mods" hidden><h3>FPS Mods</h3><p>For 1.21.1 and 1.21.11</p><button class="sw" aria-pressed="true">Sodium<i></i></button><button class="sw" aria-pressed="true">Lithium<i></i></button><button class="sw" aria-pressed="true">FerriteCore<i></i></button></div>
-<div data-p="Versions" hidden><h3>Versions</h3><p>Supports Minecraft 1.8.9 to 1.21.11.</p><p>FPS mods are ready for 1.21.1 and 1.21.11.</p></div>
+<div data-p="HUD Studio" hidden></div>
+<div data-p="Modpacks" hidden><h3>Modpacks</h3><p>One-click Modrinth modpacks, coming in v1.1.4. Popular right now:</p></div>
+<div data-p="FPS Boost" hidden><h3>Vanilla MC vs Moon Client</h3><p>Sodium, Lithium and FerriteCore are ready for 1.21.1 and 1.21.11.</p></div>
 </div>
 </div>
 </div>
@@ -134,6 +135,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 .tm .av{width:92px;height:92px;flex:none;border-radius:20px;font-size:40px}
 .av>img:first-child{width:100%;height:100%;object-fit:cover}
 .tm .glass{margin-top:auto}
+.av:not(:has(img))::before{content:attr(data-l)}
 .tnav{display:flex;justify-content:flex-end;gap:10px}
 .tnav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font-size:22px;cursor:pointer}
 .tnav button:hover{border-color:#F59E0B}.tnav button:disabled{opacity:.3;cursor:default}
@@ -152,21 +154,21 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 <a class="glass" href="https://mewrix15.github.io" target="_blank" rel="noopener">mewrix15.github.io</a>
 </article>
 <article class="card tm" style="--c:#8B5CF6">
-<span class="av">H<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1303009861008756832" alt="Hansaka avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
+<span class="av" data-l="H"><img src="https://moon-avatar.moonmcnetwork895.workers.dev/1303009861008756832" alt="Hansaka avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Hansaka</h3>
 <span class="role">FOUNDER &amp; NETWORK OWNER</span>
 <p>Primary Owner and Founder of MoonMC Network holding full network authority. Drives the overall server vision, executive operations, community growth, and player experience across the network.</p>
 <a class="glass" href="#server">mc.moonmc.lk</a>
 </article>
 <article class="card tm" style="--c:#38BDF8">
-<span class="av">M<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1440288351562236029" alt="Mystic avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
+<span class="av" data-l="M"><img src="https://moon-avatar.moonmcnetwork895.workers.dev/1440288351562236029" alt="Mystic avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Mystic (Death)</h3>
 <span class="role">2ND FOUNDER</span>
 <p>Co-Founder of MoonMC Network, widely known across the community as Death. Commands high-level server operations, major network events, staff coordination, and community management.</p>
 <a class="glass" href="https://discord.moonmc.lk" target="_blank" rel="noopener">discord.moonmc.lk</a>
 </article>
 <article class="card tm" style="--c:#EC4899">
-<span class="av">P<img src="https://moon-avatar.moonmcnetwork895.workers.dev/1390643530732408853" alt="Cyber Pramu avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
+<span class="av" data-l="P"><img src="https://moon-avatar.moonmcnetwork895.workers.dev/1390643530732408853" alt="Cyber Pramu avatar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></span>
 <h3>Cyber Pramu</h3>
 <span class="role">CLIENT DEVELOPER &amp; MEDIA DIRECTOR</span>
 <p>Core Client Developer and Media Director for Moon Client. Powers client-side development, feature testing, and quality assurance while leading creative media production, trailers, and visual branding.</p>
