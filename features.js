@@ -13,26 +13,27 @@
   .hud span{position:absolute;background:#000a;border-radius:6px;padding:3px 9px;font-size:12px}
   .hud-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hud-btns button{background:#ffffff0d;border:1px solid var(--line);border-radius:99px;padding:5px 14px}.hud-btns [aria-pressed=true]{background:var(--vio)}
   .packs{list-style:none}.packs li{display:flex;align-items:center;gap:10px;margin-top:10px}.packs img{width:36px;height:36px;border-radius:8px}
+  .soon{color:var(--dim)}.fps input[type=range]{width:100%;margin-top:6px;accent-color:#8b5cf6}
   #notes ul{padding-left:20px;color:var(--dim)}`));
 
-  /* showcases */
-  const duo = el("div", "duo");
-  const fps = card("Vanilla vs Moon Client", "Press F3 in both, type your FPS and compare on your own PC.");
-  fps.classList.add("fps");
-  const inputs = ["Vanilla FPS", "Moon Client FPS"].map((name) => {
-    const label = el("label", "", name), input = el("input"), meter = el("div", "meter");
-    input.type = "number"; input.min = "1"; input.max = "9999"; meter.append(el("i"));
-    label.append(input); fps.append(label, meter);
-    return { input, bar: meter.firstChild };
+  /* preview tabs: FPS comparison (visitor's own numbers) and HUD illustration */
+  const pane = (name) => $('[data-p="' + name + '"]');
+  const fps = el("div", "fps");
+  fps.append(el("p", "", "Press F3 in both games, then slide to your own FPS."));
+  const inputs = ["Vanilla MC", "Moon Client"].map((name) => {
+    const label = el("label", "", name), value = el("b", "", "not set"), input = el("input"), meter = el("div", "meter");
+    input.type = "range"; input.min = "0"; input.max = "1000"; input.value = "0"; input.setAttribute("aria-label", name + " FPS");
+    meter.append(el("i")); label.append(value); fps.append(label, input, meter);
+    return { input, value, bar: meter.firstChild };
   });
   const result = el("p", "", "");
   fps.append(result);
   inputs.forEach((x) => (x.input.oninput = () => {
-    const [a, b] = inputs.map((y) => Math.max(0, Number(y.input.value) || 0)), top = Math.max(a, b, 1);
-    inputs[0].bar.style.width = (a / top) * 100 + "%"; inputs[1].bar.style.width = (b / top) * 100 + "%";
+    const [a, b] = inputs.map((y) => Number(y.input.value)), top = Math.max(a, b, 1);
+    inputs.forEach((y, i) => { const v = [a, b][i]; y.value.textContent = v ? v + " FPS" : "not set"; y.bar.style.width = (v / top) * 100 + "%"; });
     result.textContent = a && b ? (b >= a ? "+" : "") + Math.round((b / a - 1) * 100) + "% on your PC" : "";
   }));
-  const hud = card("HUD Studio", "Choose what shows on your screen. (Illustration)");
+  pane("FPS Boost").append(fps);
   const screen = el("div", "hud"), buttons = el("div", "hud-btns");
   [["FPS", "FPS: your live rate", "left:10px;top:10px"], ["Keystrokes", "W  A  S  D", "left:10px;bottom:10px"], ["CPS", "CPS counter", "right:10px;top:10px"]].forEach(([name, text, pos]) => {
     const tag = el("span", "", text), b = el("button", "", name);
@@ -40,46 +41,52 @@
     b.onclick = () => { tag.hidden = !tag.hidden; b.setAttribute("aria-pressed", String(!tag.hidden)); };
     screen.append(tag); buttons.append(b);
   });
-  hud.append(screen, buttons);
-  duo.append(fps, hud);
-  $("#preview").append(duo);
+  pane("HUD Studio").append(el("h3", "", "HUD Studio"), el("p", "", "Choose what shows on your screen. (Illustration)"), screen, buttons);
+  const ul = el("ul", "packs");
+  pane("Modpacks").append(ul);
+  let packsLoaded = false;
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+    if (packsLoaded || b.textContent !== "Modpacks") return;
+    packsLoaded = true;
+    fetch('https://api.modrinth.com/v2/search?limit=4&index=downloads&facets=[["project_type:modpack"]]').then((r) => r.json()).then((d) => (d.hits || []).forEach((h) => {
+      const li = el("li");
+      if (/^https:\/\//.test(h.icon_url || "")) { const img = el("img"); img.src = h.icon_url; img.alt = ""; li.append(img); }
+      li.append(el("span", "", h.title)); ul.append(li);
+    })).catch(() => { packsLoaded = false; });
+  }));
+
+  /* 1.1.4 features are listed now, tagged until the release is out */
+  const soon = [["Modpack Browser", "Find Modrinth modpacks and install them in one click."],
+    ["Shared Base Files (Data-Saver)", "Loader installs reuse the game files you already have."],
+    ["Crash Helper & Auto-Repair", "Repair damaged game files and get help after a crash."],
+    ["\u0DC3\u0DD2\u0D82\u0DC4\u0DBD / English UI", "Use the launcher in the language you like."]].map(([title, text]) => {
+      const c = card(title, text); c.append(el("small", "soon", "Coming in v1.1.4")); $("#features .bento").append(c); return c;
+    });
 
   /* server status */
   const stat = $("#stat"), motd = el("p"); motd.id = "motd"; stat.after(motd);
   const status = () => {
-    if (document.hidden) return;
-    fetch("https://api.mcsrvstat.us/3/mc.moonmc.lk", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+    fetch("https://api.mcsrvstat.us/3/mc.moonmc.lk", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
       stat.className = d.online ? "on" : "off";
-      stat.textContent = d.online ? "🟢 Online" + (d.players ? " · " + d.players.online + " / " + d.players.max + " Players Online" : "") : "🔴 Offline";
+      stat.textContent = d.online ? "\u{1F7E2} Online" + (d.players ? " \u2022 " + d.players.online + " / " + d.players.max + " Players Online" : "") : "\u{1F534} Offline";
       motd.textContent = d.online && d.motd ? (d.motd.clean || []).map((l) => l.trim()).join("\n") : "";
-    }).catch(() => { stat.textContent = "Status unavailable"; });
+    }).catch(() => { stat.className = ""; stat.textContent = "Status unavailable right now"; motd.textContent = ""; });
   };
-  status(); setInterval(status, 60000);
+  status(); setInterval(() => { if (!document.hidden) status(); }, 60000);
 
   /* releases: version, size, downloads; 1.1.4 content appears when 1.1.4 is really out */
   const newer = (tag) => { const [a, b, c] = tag.replace(/^v/, "").split(".").map(Number); return a > 1 || (a === 1 && (b > 1 || (b === 1 && c >= 4))); };
   let revealed = false;
   function reveal() {
     if (revealed) return; revealed = true;
-    const bento = $("#features .bento");
-    bento.append(
-      card("Built-in Modpack Browser", "Find Modrinth modpacks and install them in one click."),
-      card("Shared Base Files", "Loader installs reuse the game files you already have, saving data."),
-      card("Repair & Crash Helper", "Repair damaged game files and get help after a crash."),
-      card("සිංහල / English", "Use the launcher in the language you like."));
+    soon.forEach((c) => c.querySelector(".soon").remove());
     const notes = el("section"); notes.id = "notes";
     const box = el("div", "card"), list = el("ul");
     ["Modpack browser with exact download size and Cancel", "Shared base files for loader installs", "Repair game files and crash helper",
       "Download progress with time estimate", "Bug report with a preview before sending", "Better Sinhala / English support"].forEach((t) => list.append(el("li", "", t)));
     box.append(list); notes.append(el("h2", "", "Latest Patch Notes (v1.1.4)"), box);
     $("#features").after(notes);
-    const packs = card("Modpacks Browser", "Popular modpacks on Modrinth right now:"), ul = el("ul", "packs");
-    packs.append(ul); duo.append(packs);
-    fetch('https://api.modrinth.com/v2/search?limit=4&index=downloads&facets=[["project_type:modpack"]]').then((r) => r.json()).then((d) => (d.hits || []).forEach((h) => {
-      const li = el("li");
-      if (/^https:\/\//.test(h.icon_url || "")) { const img = el("img"); img.src = h.icon_url; img.alt = ""; li.append(img); }
-      li.append(el("span", "", h.title)); ul.append(li);
-    })).catch(() => packs.remove());
+    pane("Modpacks").querySelector("p").textContent = "One-click Modrinth modpacks. Popular right now:";
   }
 
   const tags = $(".row.tags"), trust = el("p", "trust");
