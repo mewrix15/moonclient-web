@@ -294,22 +294,285 @@ const SEASONS={
 '12':['🎄','Merry Christmas!','#BAE6FD',[['❄️',28,22,.8],['🎁',7,28,.6],['🎄',5,30,.5],['⭐',7,22,.5],['#ffffff',60,3,.8]],'sleigh'],
 '10':['🎃','Spooky Night on MoonMC','#A78BFA',[['🎃',8,28,.5],['👻',7,30,-.4],['🦇',8,26,.2]]],
 '0':['🌙','Welcome to Moon Client','#F59E0B',[['#f59e0b',30,2,.15],['#c4b5fd',30,2,-.15]]]};
-const d0=new Date(),auto=d0.getMonth()==11&&d0.getDate()==31?'1':String(d0.getMonth()+1);
-const cv=$('#fx'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,P=[],S;
-function seed(){W=cv.width=innerWidth;H=cv.height=innerHeight;const k=Math.min(1,Math.max(.45,W/1200));
-P=S[3].flatMap(([v,num,s,sp])=>Array.from({length:Math.round(num*k)},()=>({v,sp,s:s*(.6+Math.random()*.6),x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*.6,p:Math.random()*6})))}
-function apply(key){S=SEASONS[key]||SEASONS['0'];$('#msg').textContent=S[0]+' '+S[1];document.documentElement.style.setProperty('--s',S[2]);seed()}
-function draw(ms){const t=ms/1000;c.clearRect(0,0,W,H);
-if(S[4]=='moon'){c.globalAlpha=.35;c.fillStyle='#fff6cc';c.shadowColor='#fff3b0';c.shadowBlur=60;c.beginPath();c.arc(W-110,150,44,0,7);c.fill();c.shadowBlur=0}
-for(const p of P){p.y+=p.sp*p.z;p.x+=Math.sin(t+p.p)*.4;if(p.y>H+40)p.y=-40;if(p.y<-40)p.y=H+40;p.x=(p.x+W)%W;
-const side=p.x<W*.14||p.x>W*.86;c.globalAlpha=side?.9:.45;
-if(p.v[0]=='#'){c.fillStyle=p.v;c.beginPath();c.arc(p.x,p.y,p.s*p.z,0,7);c.fill()}else{c.font=p.s+'px serif';c.fillText(p.v,p.x,p.y)}}
-c.globalAlpha=.95;
-if(S[4]=='sleigh'){const x=W+60-(t*110)%(W+700),y=H*.14+Math.sin(t*1.5)*16;c.font='44px serif';['🛷','🦌','🦌'].forEach((e,i)=>c.fillText(e,x-i*48,y+Math.sin(t*6+i)*3))}
-if(S[4]=='fire'){const q=(t%2.2)/2.2,n=Math.floor(t/2.2),x=W*(.15+(n*.37)%.7),y=H*(.18+(n*.23)%.3);c.globalAlpha=1-q;c.fillStyle=['#ffd700','#ff6b9d','#60e0ff'][n%3];for(let a=0;a<28;a++){c.beginPath();c.arc(x+Math.cos(a*.2244)*q*150,y+Math.sin(a*.2244)*q*150+q*q*40,3,0,7);c.fill()}}
-requestAnimationFrame(draw)}
-apply(auto);addEventListener('resize',seed);if(!calm)requestAnimationFrame(draw);
-fetch('https://moon-friends.moonmcnetwork895.workers.dev/v1/season').then(r=>r.json()).then(r=>{if(r.season&&r.season!=='auto')apply(r.season)}).catch(()=>{});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function startSeasonFx(month) {
+  const FLAGS = ['#1e63d0', '#ffd400', '#e53935', '#ffffff', '#ff8f00'];
+  const PARTY = ['#ffd700', '#ff6b9d', '#60e0ff', '#8f6aff', '#5dff9b'];
+  /* item = [shape, count, variants, minSize, maxSize, minSpeed, maxSpeed]; negative speed rises */
+  const SEASONS = {
+    1: { badge: '🎆 Happy New Year ' + (new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) + '!', garland: ['pennant', PARTY], burst: 'firework',
+      items: [['strip', 55, PARTY, 9, 16, 40, 85], ['emoji', 8, ['🎉', '🎊', '🥳'], 24, 36, 30, 55], ['emoji', 7, ['🎈'], 30, 48, -45, -22]] },
+    4: { badge: '🌺 සුබ අලුත් අවුරුද්දක්!', garland: ['erabadu', ['#e0343c']], flyer: ['🐦'],
+      items: [['erabadu', 16, ['#e0343c', '#f4511e'], 24, 40, 22, 45], ['petal', 34, ['#e0484d', '#ff6f61', '#ff8a65'], 10, 18, 28, 55], ['emoji', 6, ['🪁'], 34, 52, -14, -6], ['emoji', 5, ['🥁', '🌞'], 28, 40, 18, 32], ['emoji', 5, ['🪔'], 24, 34, -20, -10]] },
+    5: { badge: '🏮 සුබ වෙසක් මංගල්‍යයක්!', garland: ['kudu', FLAGS],
+      items: [['kudu', 18, FLAGS, 38, 70, -22, -9], ['lotus', 8, ['#ff8fc7', '#ffffff'], 24, 38, 14, 28], ['glow', 30, ['#ffd54f', '#ffb86b'], 6, 15, -18, -6]] },
+    6: { badge: '🌕 සුබ පොසොන් පොහොයක් වේවා!', garland: ['kudu', FLAGS], moon: true,
+      items: [['leaf', 22, ['#4ade80', '#a3e635'], 18, 32, 18, 36], ['lotus', 12, ['#ff8fc7', '#ffffff'], 26, 44, 14, 30], ['kudu', 6, ['#ffffff', '#ffd400'], 32, 50, -20, -9], ['glow', 30, ['#fff3b0', '#ffffff'], 6, 14, -16, -6]] },
+    10: { badge: '🎃 Happy Halloween!', garland: ['web', ['#cbd5e1']],
+      items: [['emoji', 9, ['🎃'], 26, 44, 20, 40], ['emoji', 6, ['👻'], 30, 46, -24, -10], ['emoji', 9, ['🦇'], 26, 40, -10, 10], ['glow', 34, ['#ff8c1a', '#b36bff'], 4, 12, -45, -16]] },
+    12: { badge: '🎄 Merry Christmas!', garland: ['dot', ['#ff3b3b', '#2ee66b', '#ffd700', '#4db8ff']], flyer: ['🛷', '🦌', '🦌'],
+      items: [['flake', 30, ['#ffffff', '#cfe8ff'], 12, 28, 22, 45], ['dot', 60, ['#ffffff', '#dbeafe'], 2, 6, 16, 45], ['emoji', 9, ['🎁', '🎄', '⭐', '🔔'], 24, 38, 20, 38]] },
+  };
+  const AMBIENT = { badge: '', burst: 'star',
+    items: [['spark', 22, ['#ffffff', '#c4b5fd'], 8, 18, -3, 3], ['glow', 24, ['#8b5cf6', '#38bdf8'], 5, 13, -14, -4]] };
+  const season = SEASONS[month] || AMBIENT;
+  window.seasonFxInfo = { month, shapes: season.items.map((x) => x[0]).join('+'), badge: season.badge };
+
+  const c = document.createElement('canvas');
+  c.id = 'seasonFx';
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  const g = c.getContext('2d');
+  if (!g) return;
+  document.body.appendChild(c);
+  let badge = null;
+  if (season.badge) {
+    badge = document.createElement('div');
+    badge.textContent = season.badge;
+    badge.style.cssText = 'position:fixed;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:none;z-index:9999;padding:2px 14px;border-radius:99px;font:600 12px/18px sans-serif;color:#fff;background:rgba(20,12,44,.85);border:1px solid rgba(255,215,0,.45);white-space:nowrap;';
+    document.body.appendChild(badge);
+  }
+
+  let W = 0, H = 0;
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  size();
+  addEventListener('resize', size);
+
+  const cache = {};
+  const sprite = (shape, color) => {
+    const key = shape + color;
+    if (cache[key]) return cache[key];
+    const s = document.createElement('canvas');
+    s.width = s.height = 64;
+    const x = s.getContext('2d');
+    x.translate(32, 32);
+    if (shape === 'emoji') {
+      x.font = '46px "Segoe UI Emoji", sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(color, 0, 4);
+      return (cache[key] = s);
+    }
+    x.scale(64 / 48, 64 / 48);
+    x.fillStyle = x.strokeStyle = color;
+    x.lineCap = 'round';
+    const halo = (r, a) => {
+      const gr = x.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, color); gr.addColorStop(1, color + '00');
+      x.globalAlpha = a; x.fillStyle = gr; x.fillRect(-24, -24, 48, 48);
+      x.globalAlpha = 1; x.fillStyle = color;
+    };
+    const path = (d) => x.fill(new Path2D(d));
+    const disc = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 6.29); x.fill(); };
+    if (shape === 'dot') { halo(22, 0.55); disc(0, 0, 9); }
+    else if (shape === 'glow') { halo(23, 0.9); x.fillStyle = '#fff'; disc(0, 0, 4); }
+    else if (shape === 'flake') {
+      x.lineWidth = 3;
+      for (let i = 0; i < 6; i++) {
+        x.rotate(Math.PI / 3);
+        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -21); x.moveTo(0, -12); x.lineTo(-6, -18); x.moveTo(0, -12); x.lineTo(6, -18); x.stroke();
+      }
+    } else if (shape === 'petal') path('M0 -22 C16 -14 18 8 0 22 C-18 8 -16 -14 0 -22Z');
+    else if (shape === 'leaf') { path('M0 -16 C20 -20 24 6 3 12 L0 23 L-3 12 C-24 6 -20 -20 0 -16Z'); x.strokeStyle = 'rgba(0,60,20,.6)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -12); x.lineTo(0, 14); x.stroke(); }
+    else if (shape === 'strip') x.fillRect(-7, -20, 14, 40);
+    else if (shape === 'spark') path('M0 -23 Q3 -3 23 0 Q3 3 0 23 Q-3 3 -23 0 Q-3 -3 0 -23Z');
+    else if (shape === 'erabadu') {
+      for (let i = 0; i < 5; i++) { x.rotate(Math.PI * 0.4); path('M0 0 C11 -6 10 -20 0 -23 C-10 -20 -11 -6 0 0Z'); }
+      x.fillStyle = '#ffd54f'; disc(0, 0, 4);
+    } else if (shape === 'wheel') {
+      x.strokeStyle = '#ffd54f'; x.lineWidth = 3.5;
+      x.beginPath(); x.arc(0, 0, 16, 0, 6.29); x.stroke();
+      for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -22); x.stroke(); }
+      x.fillStyle = '#ffd54f'; disc(0, 0, 5);
+    } else if (shape === 'lotus') {
+      for (const a of [-1.15, 1.15, -0.6, 0.6, 0]) {
+        x.save(); x.translate(0, 12); x.rotate(a);
+        x.fillStyle = color; path('M0 0 C10 -8 9 -22 0 -30 C-9 -22 -10 -8 0 0Z');
+        x.lineWidth = 1.5; x.strokeStyle = '#c2457f'; x.stroke(new Path2D('M0 0 C10 -8 9 -22 0 -30 C-9 -22 -10 -8 0 0Z'));
+        x.restore();
+      }
+      x.fillStyle = '#2e9d5b'; path('M-20 12 Q0 24 20 12 Q0 16 -20 12Z');
+    } else if (shape === 'kudu') {
+      /* atapattama: diamond lantern with side squares and paper tails */
+      halo(23, 0.5);
+      path('M0 -22 L13 -8 L0 6 L-13 -8Z');
+      x.fillRect(-19, -12, 7, 8); x.fillRect(12, -12, 7, 8);
+      x.fillStyle = 'rgba(255,245,200,.95)'; path('M0 -15 L7 -8 L0 -1 L-7 -8Z');
+      x.strokeStyle = color; x.lineWidth = 2.5;
+      for (const k of [-15, -7, 0, 7, 15]) { x.beginPath(); x.moveTo(k, k ? -4 : 6); x.quadraticCurveTo(k + 3, 13, k, 23); x.stroke(); }
+    }
+    return (cache[key] = s);
+  };
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const make = (set, anywhere) => {
+    const [shape, , variants, s0, s1, v0, v1] = set;
+    const depth = Math.random(), v = rnd(v0, v1), variant = pick(variants);
+    return {
+      set, shape, variant, img: sprite(shape, variant),
+      x: rnd(0, W), y: anywhere || Math.abs(v) < 11 ? rnd(0, H) : (v < 0 ? H + 40 : -40),
+      s: s0 + (s1 - s0) * depth, v, a: 0.55 + 0.4 * depth, depth,
+      phase: rnd(0, 6.28), rot: rnd(0, 6.28), spin: rnd(-1.2, 1.2), dir: Math.random() < 0.5 ? -1 : 1,
+    };
+  };
+  const scale = document.documentElement.classList.contains('perf') ? 0.75 : Math.min(1, Math.max(0.4, innerWidth / 1200));
+  const items = [];
+  season.items.forEach((set) => { for (let i = 0; i < Math.round(set[1] * scale); i++) items.push(make(set, true)); });
+
+  const draw = (img, s, x, y, rot, sx, alpha) => {
+    const k = s / img.width, cos = Math.cos(rot) * k, sin = Math.sin(rot) * k;
+    g.globalAlpha = Math.max(0, Math.min(1, alpha));
+    g.setTransform(cos * sx, sin * sx, -sin, cos, x, y);
+    g.drawImage(img, -img.width / 2, -img.height / 2);
+  };
+
+  /* decoration hanging along the top edge */
+  const drawGarland = (time) => {
+    if (!season.garland) return;
+    const [kind, colors] = season.garland;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 0.9;
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(255,255,255,.45)';
+    if (kind === 'web') {
+      for (const [ox, dir] of [[0, 1], [W, -1]]) {
+        g.beginPath();
+        for (let i = 0; i <= 4; i++) { const a = (i / 4) * 1.57; g.moveTo(ox, 0); g.lineTo(ox + dir * Math.cos(a) * 130, Math.sin(a) * 130); }
+        for (let r = 30; r <= 120; r += 30) for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * 1.57, b = ((i + 1) / 4) * 1.57, m = (a + b) / 2;
+          g.moveTo(ox + dir * Math.cos(a) * r, Math.sin(a) * r);
+          g.quadraticCurveTo(ox + dir * Math.cos(m) * r * 0.82, Math.sin(m) * r * 0.82, ox + dir * Math.cos(b) * r, Math.sin(b) * r);
+        }
+        g.stroke();
+      }
+      return;
+    }
+    const span = 160, n = Math.ceil(W / span);
+    g.beginPath();
+    for (let i = 0; i < n; i++) { g.moveTo(i * span, 2); g.quadraticCurveTo(i * span + span / 2, 10, (i + 1) * span, 2); }
+    g.stroke();
+    for (let i = 0; i < n * 4; i++) {
+      const t = ((i % 4) + 0.5) / 4, x = Math.floor(i / 4) * span + t * span, y = 2 + 16 * t * (1 - t);
+      if (x > 70 && x < 230) continue; /* keep the page title clear */
+      const color = colors[i % colors.length], sway = Math.sin(time * 1.4 + i) * 0.12;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (kind === 'pennant') {
+        g.globalAlpha = 0.9; g.fillStyle = color;
+        g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.lineTo(x + sway * 20, y + 12); g.fill();
+      } else if (kind === 'kudu') {
+        if (i % 2 === 0) draw(sprite('kudu', color), 22, x, y + 9, sway, 1, 0.95);
+        else { g.globalAlpha = 0.9; g.fillStyle = color; g.fillRect(x - 5, y, 10, 8); }
+      } else draw(sprite(kind, color), 15, x, y + 3, sway, 1, 0.95);
+    }
+  };
+
+  let extras = [], nextExtra = 1;
+  const burst = () => {
+    if (season.burst === 'firework') {
+      const cx = rnd(W * 0.12, W * 0.88), cy = rnd(H * 0.12, H * 0.5), colors = [pick(PARTY), pick(PARTY)];
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 20) * 6.283, v = i < 20 ? rnd(130, 170) : rnd(60, 90);
+        extras.push({ img: sprite('dot', colors[i < 20 ? 0 : 1]), x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 70, life: 1.5, max: 1.5, s: 15 });
+      }
+      nextExtra = rnd(1.2, 2.4);
+    } else if (season.burst === 'star') {
+      const x = rnd(W * 0.3, W * 0.95), y = rnd(30, H * 0.35);
+      for (let i = 0; i < 12; i++) extras.push({ img: sprite('dot', '#e0f2fe'), x: x + i * 10, y: y - i * 4.5, vx: -440, vy: 200, g: 0, life: 1.1 - i * 0.06, max: 1.1, s: 20 - i });
+      nextExtra = rnd(2.5, 6);
+    } else nextExtra = 1e9;
+  };
+
+  /* side decorations so each festival is obvious */
+  const HANG = { 12: ['🎄', '🎅', '⛄'], 1: ['🎈', '🎊', '🎉'], 4: ['🪔', 'erabadu', '🪁'], 5: ['kudu', 'kudu', 'kudu'], 6: ['wheel', 'lotus', 'wheel'], 10: ['🎃', '👻', '🎃'] };
+  const hang = HANG[month];
+  const drawScene = () => {
+    if (!hang || W < 1100) return;
+    [83, W - 20].forEach((x0, side) => {
+      for (let i = 0; i < hang.length; i++) {
+        const y = 135 + i * ((H - 250) / 2.4), sway = Math.sin(time * 1.3 + i * 1.7 + side * 2), x = x0 + sway * 2;
+        const k = hang[i], color = k === 'kudu' ? FLAGS[(i + side * 2) % FLAGS.length] : k === 'erabadu' ? '#e0343c' : '#ff8fc7';
+        const img = /^[a-z]+$/.test(k) ? sprite(k, color) : sprite('emoji', k);
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalAlpha = 0.55; g.strokeStyle = '#fff'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, y - 70); g.lineTo(x, y - 16); g.stroke();
+        draw(sprite('glow', '#ffb347'), 48, x, y, 0, 1, 0.3 + 0.12 * Math.sin(time * 3 + i));
+        draw(img, 30, x, y, sway * 0.14, 1, 1);
+      }
+    });
+  };
+
+  let time = 0;
+  const step = (dt) => {
+    time += dt;
+    const wind = Math.sin(time * 0.25) * 12;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    if (season.moon) {
+      draw(sprite('glow', '#fff3b0'), 230, W - 150, 130, 0, 1, 0.55);
+      g.globalAlpha = 0.6; g.fillStyle = '#fff6cc'; g.setTransform(1, 0, 0, 1, 0, 0);
+      g.beginPath(); g.arc(W - 150, 130, 46, 0, 6.29); g.fill();
+    }
+    for (let i = 0; i < items.length; i++) {
+      let p = items[i];
+      p.phase += dt * 1.6;
+      p.rot += p.spin * dt;
+      p.y += p.v * dt;
+      p.x += (Math.sin(p.phase) * 14 + wind * p.depth) * dt;
+      const bat = p.variant === '🦇';
+      if (bat) p.x += p.dir * (40 + 50 * p.depth) * dt;
+      if (p.y > H + 44 || p.y < -44) p = items[i] = make(p.set, false);
+      if (p.x < -44) p.x = W + 40; else if (p.x > W + 44) p.x = -40;
+      let sx = 1, rot = 0, alpha = p.a;
+      if (p.shape === 'flake' || p.shape === 'erabadu') rot = p.rot * 0.5;
+      else if (p.shape === 'petal' || p.shape === 'leaf' || p.shape === 'strip') { rot = p.rot; sx = Math.cos(p.phase * 1.7); }
+      else if (bat) sx = 0.7 + 0.3 * Math.sin(p.phase * 7);
+      else if (p.shape === 'kudu' || p.shape === 'emoji' || p.shape === 'lotus') rot = Math.sin(p.phase * 0.7) * 0.18;
+      else if (p.shape === 'spark' || p.shape === 'glow') alpha = p.a * (0.6 + 0.4 * Math.sin(p.phase * 1.5));
+      if (p.x > 80 && p.x < W - 40) alpha *= 0.4; /* fxtext-1224 */
+      draw(p.img, p.s, p.x, p.y, rot, sx, alpha);
+    }
+    nextExtra -= dt;
+    if (nextExtra <= 0) burst();
+    extras = extras.filter((e) => (e.life -= dt) > 0);
+    for (const e of extras) {
+      e.vy += e.g * dt; e.x += e.vx * dt; e.y += e.vy * dt;
+      draw(e.img, e.s, e.x, e.y, 0, 1, e.life / e.max);
+    }
+    if (season.flyer) {
+      const x = W + 60 - ((time * 110) % (W + 700)), y = H * 0.16 + Math.sin(time * 1.5) * 18;
+      season.flyer.forEach((f, i) => draw(sprite('emoji', f), i ? 42 : 58, x - i * 46, y + Math.sin(time * 6 + i) * 3, 0, 1, 0.95));
+    }
+    drawGarland(time);
+    drawScene();
+  };
+
+  let timer = null, last = 0;
+  const tick = () => {
+    const now = performance.now();
+    step(Math.min((now - last) / 1000, 0.1));
+    last = now;
+  };
+  /* ~30fps; stops completely when the window is hidden or minimised (e.g. while playing) */
+  const stop = () => { clearInterval(timer); timer = null; };
+  const start = () => { if (timer || document.hidden) return; last = performance.now(); timer = setInterval(tick, 33); };
+  const onVis = () => (document.hidden ? stop() : start());
+  document.addEventListener('visibilitychange', onVis);
+  step(0);
+  start();
+  window.seasonFxBench = () => { const t = performance.now(); for (let i = 0; i < 100; i++) step(0.033); return { n: items.length, ms: (performance.now() - t) / 100 }; };
+  return () => {
+    stop(); c.remove(); if (badge) badge.remove(); delete window.seasonFxBench;
+    removeEventListener('resize', size); removeEventListener('focus', start); removeEventListener('blur', stop);
+    document.removeEventListener('visibilitychange', onVis);
+  };
+}
+let shown=null,stopFx=null;
+function apply(key){const d=new Date(),auto=d.getMonth()==11&&d.getDate()==31?'1':String(d.getMonth()+1);
+const k=key&&key!=='auto'?key:auto;if(k===shown)return;shown=k;
+const S=SEASONS[k]||SEASONS['0'];$('#msg').textContent=S[0]+' '+S[1];document.documentElement.style.setProperty('--s',S[2]);
+if(stopFx)stopFx();stopFx=calm?null:startSeasonFx(k==='0'?2:Number(k))}
+let forced='auto';
+function sync(){if(document.hidden)return;fetch('https://moon-friends.moonmcnetwork895.workers.dev/v1/season',{cache:'no-store'}).then(r=>r.json()).then(r=>{forced=r.season||'auto';apply(forced)}).catch(()=>apply(forced))}
+apply('auto');sync();setInterval(sync,10000);document.addEventListener('visibilitychange',sync);
 all('.card').forEach(el=>el.onpointermove=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')});
 const win=$('#win');if(!calm){win.addEventListener('pointermove',e=>{const r=win.getBoundingClientRect();win.style.transform=`perspective(1200px) rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*7}deg)`});win.onpointerleave=()=>win.style.transform=''}
 all('.tabs button').forEach(b=>b.onclick=()=>{all('.tabs button').forEach(o=>o.classList.toggle('sel',o==b));all('[data-p]').forEach(p=>p.hidden=p.dataset.p!=b.textContent)});
