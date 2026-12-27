@@ -11,7 +11,7 @@
   #partners article{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;flex:1 1 320px;min-width:min(320px,100%);max-width:380px;padding:24px 24px 22px;border-radius:24px;color:#fff;
     border:1px solid transparent;background:linear-gradient(160deg,rgba(32,24,66,.82),rgba(14,12,30,.82)) padding-box,linear-gradient(135deg,rgba(139,92,246,.45),rgba(255,255,255,.08) 50%,rgba(245,158,11,.35)) border-box;
     -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 36px #0006;transition:transform .25s,box-shadow .25s,background .25s}
-  #partners article:hover{transform:translateY(-8px);box-shadow:0 20px 50px #7c3aed55,0 0 30px #f59e0b22;background:linear-gradient(160deg,rgba(42,30,84,.9),rgba(18,14,38,.9)) padding-box,linear-gradient(135deg,#8b5cf6,#c084fc 45%,#f59e0b) border-box}
+  @media(hover:hover){#partners article:hover{transform:translateY(-8px);box-shadow:0 20px 50px #7c3aed55,0 0 30px #f59e0b22;background:linear-gradient(160deg,rgba(42,30,84,.9),rgba(18,14,38,.9)) padding-box,linear-gradient(135deg,#8b5cf6,#c084fc 45%,#f59e0b) border-box}}
   #partners .top{font-size:10.5px;font-weight:700;letter-spacing:.18em;color:#fcd34d}
   #partners .ring{width:72px;height:72px;border-radius:22px;padding:2px;background:linear-gradient(135deg,#8b5cf6,#f59e0b);box-shadow:0 0 26px #8b5cf666}
   #partners .ring>*{width:100%;height:100%;border-radius:20px;object-fit:cover;background:#100d22;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
@@ -20,7 +20,7 @@
   #partners p{margin:0;font-size:13.5px;line-height:1.55;opacity:.78}
   #partners .go{margin-top:auto;align-self:stretch;padding:11px 16px;border-radius:14px;font-weight:700;text-decoration:none;color:#1a1036;background:linear-gradient(135deg,#fde68a,#f59e0b)}
   #partners .go:hover{filter:brightness(1.08)}
-  @media(prefers-reduced-motion:reduce){#partners article{transition:none}#partners article:hover{transform:none}}`);
+  @media(prefers-reduced-motion:reduce){#partners article{transition:none}@media(hover:hover){#partners article:hover{transform:none}}}`);
   document.head.append(style);
   const section = el("section"); section.id = "partners";
   const grid = el("div", "list");
@@ -30,7 +30,7 @@
   const key = n => String(n).replace(/\u2122/g, "").trim().toLowerCase();
   const card = p => {
     const c = el("article"), ring = el("div", "ring"), letter = el("span", "", p.name.charAt(0));
-    if (https(p.image)) {
+    if (https(p.image) || p.image === cloud) {
       const img = el("img"); img.src = p.image; img.alt = p.name + " logo"; img.loading = "lazy";
       img.onerror = () => img.replaceWith(letter); ring.append(img);
     } else ring.append(letter);
@@ -45,8 +45,9 @@
     return c;
   };
   const show = items => grid.replaceChildren(...items.map(card));
-  // Aurora Cloud stays listed unless the launcher list already has it (News > Partners)
-  const fixed = [{ name: "Aurora Cloud\u2122" }];
+  // original cloud emblem until Aurora Cloud sends its own logo (no link yet, so no button)
+  const cloud = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" fill="#100d22"/><path fill="url(#g)" d="M20 45a10 10 0 0 1-1-20 14 14 0 0 1 27-2 11 11 0 0 1-1 22z"/></svg>');
+  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: cloud }];
   show(fixed);
   fetch(API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
     const items = (d.items || []).filter(p => p && p.name);
