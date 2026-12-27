@@ -19,20 +19,24 @@
   /* preview tabs: FPS comparison (visitor's own numbers) and HUD illustration */
   const pane = (name) => $('[data-p="' + name + '"]');
   const fps = el("div", "fps");
-  fps.append(el("p", "", "Press F3 in both games, then slide to your own FPS."));
-  const inputs = ["Vanilla MC", "Moon Client"].map((name) => {
-    const label = el("label", "", name), value = el("b", "", "not set"), input = el("input"), meter = el("div", "meter");
-    input.type = "range"; input.min = "0"; input.max = "1000"; input.value = "0"; input.setAttribute("aria-label", name + " FPS");
-    meter.append(el("i")); label.append(value); fps.append(label, input, meter);
-    return { input, value, bar: meter.firstChild };
+  fps.append(el("p", "", "Press F3 in both games, then type your own FPS."));
+  const inputs = [["Vanilla MC", 60], ["Moon Client", 185]].map(([name, example]) => {
+    const label = el("label", "", name), input = el("input"), meter = el("div", "meter");
+    input.type = "number"; input.min = "1"; input.max = "9999"; input.placeholder = String(example);
+    meter.append(el("i")); label.append(input); fps.append(label, meter);
+    return { input, example, bar: meter.firstChild };
   });
   const result = el("p", "", "");
   fps.append(result);
-  inputs.forEach((x) => (x.input.oninput = () => {
-    const [a, b] = inputs.map((y) => Number(y.input.value)), top = Math.max(a, b, 1);
-    inputs.forEach((y, i) => { const v = [a, b][i]; y.value.textContent = v ? v + " FPS" : "not set"; y.bar.style.width = (v / top) * 100 + "%"; });
-    result.textContent = a && b ? (b >= a ? "+" : "") + Math.round((b / a - 1) * 100) + "% on your PC" : "";
-  }));
+  const compare = () => {
+    const untouched = inputs.every((x) => !x.input.value);
+    const [a, b] = inputs.map((x) => (untouched ? x.example : Math.max(0, Number(x.input.value) || 0))), top = Math.max(a, b, 1);
+    inputs[0].bar.style.width = (a / top) * 100 + "%"; inputs[1].bar.style.width = (b / top) * 100 + "%";
+    const gain = a && b && b >= a ? "+" + Math.round((b / a - 1) * 100) + "%" : "";
+    result.textContent = !gain ? "Enter your in-game FPS to compare" : untouched ? "Example only: " + gain + " FPS boost (not a measured result)" : gain + " on your PC";
+  };
+  inputs.forEach((x) => (x.input.oninput = compare));
+  compare();
   pane("FPS Boost").append(fps);
   const screen = el("div", "hud"), buttons = el("div", "hud-btns");
   [["FPS", "FPS: your live rate", "left:10px;top:10px"], ["Keystrokes", "W  A  S  D", "left:10px;bottom:10px"], ["CPS", "CPS counter", "right:10px;top:10px"]].forEach(([name, text, pos]) => {
