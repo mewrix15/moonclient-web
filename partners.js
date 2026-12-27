@@ -30,7 +30,7 @@
   const key = n => String(n).replace(/\u2122/g, "").trim().toLowerCase();
   const card = p => {
     const c = el("article"), ring = el("div", "ring"), letter = el("span", "", p.name.charAt(0));
-    if (https(p.image) || p.image === cloud) {
+    if (https(p.image) || p.image === auroraLogo) {
       const img = el("img"); img.src = p.image; img.alt = p.name + " logo"; img.loading = "lazy";
       img.onerror = () => img.replaceWith(letter); ring.append(img);
     } else ring.append(letter);
@@ -45,9 +45,8 @@
     return c;
   };
   const show = items => grid.replaceChildren(...items.map(card));
-  // original cloud emblem until Aurora Cloud sends its own logo (no link yet, so no button)
-  const cloud = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="64" height="64" fill="#100d22"/><path fill="url(#g)" d="M20 45a10 10 0 0 1-1-20 14 14 0 0 1 27-2 11 11 0 0 1-1 22z"/></svg>');
-  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: cloud }];
+  const auroraLogo = "aurora-logo.png";
+  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: auroraLogo }];
   show(fixed);
   fetch(API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
     const items = (d.items || []).filter(p => p && p.name);
