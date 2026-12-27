@@ -24,7 +24,10 @@ nav .btn,nav .glass{padding:7px 16px}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;padding:70px 0 50px}
 h1{font-size:clamp(40px,6.4vw,74px);line-height:1.05;font-weight:800;letter-spacing:-.035em}
 .hero p{color:var(--dim);font-size:17px;margin:20px 0 28px;max-width:460px}
-.row{display:flex;flex-wrap:wrap;gap:12px}.tags{margin-top:20px;font-size:12px}.tags span{border:1px solid var(--line);background:#ffffff08;border-radius:99px;padding:4px 12px}
+.row{display:flex;flex-wrap:wrap;gap:12px}.tags{margin-top:20px;font-size:12px;color:var(--dim);gap:0}.tags span+span:before{content:"·";margin:0 10px}
+.hero h1,.hero p,.hero .row,.hero .sha{position:relative;z-index:10}
+.sha{display:inline-block;margin-top:10px;font-size:12px;padding:7px 14px;border-radius:99px;border:1px solid #ffffff24;background:#ffffff0d;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow-wrap:anywhere;text-align:left}.sha:hover{border-color:var(--vio)}.sha.ok{border-color:#4ade80;color:#4ade80}.sha[hidden]{display:none}
+.pulse{display:inline-block;width:12px;height:12px;margin-left:12px;border-radius:50%;background:#FBBF24;vertical-align:middle;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.25;scale:.7}}
 .logo{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f59e0b55,#7c3aed44 40%,transparent 68%)}
 .logo img{width:72%;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 0 22px #f59e0baa) drop-shadow(0 30px 50px #7c3aedaa)}
 .card{position:relative;background:rgba(17,19,30,.75);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;transition:transform .2s,border-color .2s,box-shadow .2s}
@@ -61,7 +64,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 <header>
 <nav>
 <a class="brand" href="#"><img src="moon-logo.png" alt="">Moon Client</a>
-<a href="#features">Features</a><a href="#preview">Preview</a><a href="#news">News</a><a href="#server">Server</a><a href="#install">Install</a>
+<a href="#features">Features</a><a href="#preview">Preview</a><a href="#news">News</a><a href="#server">Server</a><a href="#partners">Partners</a><a href="#install">Install</a>
 <a class="btn" href="https://dl.moonmc.lk/MoonClient-Setup.exe">Download</a>
 </nav>
 <div class="bar" id="msg"></div>
@@ -105,7 +108,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 
 <section id="server">
 <h2>Play on MoonMC</h2>
-<div class="card ip"><code>mc.moonmc.lk</code><button class="btn" id="copy" type="button">Copy IP</button><span id="ok" role="status"></span><p id="stat">Checking server</p></div>
+<div class="card ip"><code>mc.moonmc.lk<i class="pulse" id="dot" role="img" aria-label="Checking server status"></i></code><button class="btn" id="copy" type="button">Copy IP</button><span id="ok" role="status"></span><p id="stat"></p></div>
 </section>
 
 <section id="install">
@@ -307,7 +310,7 @@ function startSeasonFx(month) {
   /* item = [shape, count, variants, minSize, maxSize, minSpeed, maxSpeed]; negative speed rises */
   const SEASONS = {
     1: { badge: '🎆 Happy New Year ' + (new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)) + '!', garland: ['pennant', PARTY], burst: 'firework',
-      items: [['strip', 55, PARTY, 9, 16, 40, 85], ['emoji', 8, ['🎉', '🎊', '🥳'], 24, 36, 30, 55], ['emoji', 7, ['🎈'], 30, 48, -45, -22]] },
+      items: [['strip', 14, PARTY, 8, 13, 30, 60], ['spark', 22, ['#ffffff', '#ffd700'], 8, 16, -3, 3]] },
     4: { badge: '🌺 සුබ අලුත් අවුරුද්දක්!', garland: ['erabadu', ['#e0343c']], flyer: ['🐦'],
       items: [['erabadu', 16, ['#e0343c', '#f4511e'], 24, 40, 22, 45], ['petal', 34, ['#e0484d', '#ff6f61', '#ff8a65'], 10, 18, 28, 55], ['emoji', 6, ['🪁'], 34, 52, -14, -6], ['emoji', 5, ['🥁', '🌞'], 28, 40, 18, 32], ['emoji', 5, ['🪔'], 24, 34, -20, -10]] },
     5: { badge: '🏮 සුබ වෙසක් මංගල්‍යයක්!', garland: ['kudu', FLAGS],
@@ -326,14 +329,15 @@ function startSeasonFx(month) {
 
   const c = document.createElement('canvas');
   c.id = 'seasonFx';
-  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  const top = (document.querySelector('header') || {}).offsetHeight || 0;
+  c.style.cssText = 'position:fixed;left:0;top:' + top + 'px;width:100%;height:calc(100% - ' + top + 'px);pointer-events:none;z-index:1;';
   const g = c.getContext('2d');
   if (!g) return;
   document.body.appendChild(c);
   let badge = null;
 
   let W = 0, H = 0;
-  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight - top; };
   size();
   addEventListener('resize', size);
 
@@ -473,7 +477,7 @@ function startSeasonFx(month) {
         const a = (i / 20) * 6.283, v = i < 20 ? rnd(130, 170) : rnd(60, 90);
         extras.push({ img: sprite('dot', colors[i < 20 ? 0 : 1]), x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 70, life: 1.5, max: 1.5, s: 15 });
       }
-      nextExtra = rnd(1.2, 2.4);
+      nextExtra = rnd(3, 6);
     } else if (season.burst === 'star') {
       const x = rnd(W * 0.3, W * 0.95), y = rnd(30, H * 0.35);
       for (let i = 0; i < 12; i++) extras.push({ img: sprite('dot', '#e0f2fe'), x: x + i * 10, y: y - i * 4.5, vx: -440, vy: 200, g: 0, life: 1.1 - i * 0.06, max: 1.1, s: 20 - i });
@@ -482,7 +486,7 @@ function startSeasonFx(month) {
   };
 
   /* side decorations so each festival is obvious */
-  const HANG = { 12: ['🎄', '🎅', '⛄'], 1: ['🎈', '🎊', '🎉'], 4: ['🪔', 'erabadu', '🪁'], 5: ['kudu', 'kudu', 'kudu'], 6: ['wheel', 'lotus', 'wheel'], 10: ['🎃', '👻', '🎃'] };
+  const HANG = { 12: ['🎄', '🎅', '⛄'], 4: ['🪔', 'erabadu', '🪁'], 5: ['kudu', 'kudu', 'kudu'], 6: ['wheel', 'lotus', 'wheel'], 10: ['🎃', '👻', '🎃'] };
   const hang = HANG[month];
   const drawScene = () => {
     if (!hang || W < 1100) return;
@@ -566,8 +570,11 @@ function startSeasonFx(month) {
   };
 }
 let shown=null,stopFx=null;
-function apply(key){const d=new Date(),auto=d.getMonth()==11&&d.getDate()==31?'1':String(d.getMonth()+1);
-const k=key&&key!=='auto'?key:auto;if(k===shown)return;shown=k;
+/* auto = Sri Lanka date; the named keys are manual overrides */
+const ALIAS={default:'0',xmas:'12',newyear:'1',halloween:'10'};
+function byDate(now=new Date()){const s=new Date(now.getTime()+19800000),md=(s.getUTCMonth()+1)*100+s.getUTCDate();
+return md>=1215&&md<=1226?'12':md>=1227||md<=105?'1':md>=1025&&md<=1102?'10':'0'}
+function apply(key){const k=key&&key!=='auto'?(ALIAS[key]||key):byDate();if(k===shown)return;shown=k;
 const S=SEASONS[k]||SEASONS['0'];$('#msg').textContent=S[0]+' '+S[1];document.documentElement.style.setProperty('--s',S[2]);
 if(stopFx)stopFx();stopFx=calm?null:startSeasonFx(k==='0'?2:Number(k))}
 let forced='auto';

@@ -4,7 +4,6 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const card = (title, text) => { const c = el("article", "card"); c.append(el("h3", "", title), el("p", "", text)); return c; };
   document.head.append(el("style", "", `
-  .trust{margin-top:12px;font-size:12px;color:var(--dim);overflow-wrap:anywhere}.trust b{color:#4ade80}
   #motd{color:var(--dim);white-space:pre-wrap;margin-top:6px}#stat.on{color:#4ade80}#stat.off{color:#f87171}
   .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
   .fps label{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.fps input{width:90px;background:#0006;border:1px solid var(--line);border-radius:8px;color:#fff;padding:6px 10px;font:inherit}
@@ -71,10 +70,11 @@
   const stat = $("#stat"), motd = el("p"); motd.id = "motd"; stat.after(motd);
   const status = () => {
     fetch("https://api.mcsrvstat.us/3/mc.moonmc.lk", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
+      $("#dot")?.remove();
       stat.className = d.online ? "on" : "off";
       stat.textContent = d.online ? "\u{1F7E2} Online" + (d.players ? " \u2022 " + d.players.online + " / " + d.players.max + " Players Online" : "") : "\u{1F534} Offline";
       motd.textContent = d.online && d.motd ? (d.motd.clean || []).map((l) => l.trim()).join("\n") : "";
-    }).catch(() => { stat.className = ""; stat.textContent = "Status unavailable right now"; motd.textContent = ""; });
+    }).catch(() => { $("#dot")?.remove(); stat.className = ""; stat.textContent = "Status unavailable right now"; motd.textContent = ""; });
   };
   status(); setInterval(() => { if (!document.hidden) status(); }, 60000);
 
@@ -93,14 +93,21 @@
     pane("Modpacks").querySelector("p").textContent = "One-click Modrinth modpacks. Popular right now:";
   }
 
-  const tags = $(".row.tags"), trust = el("p", "trust");
-  tags.after(trust);
+  const tags = $(".row.tags"), trust = el("button", "sha");
+  trust.type = "button"; trust.hidden = true; tags.after(trust);
+  let hash = "", timer = 0;
+  const label = () => { trust.classList.remove("ok"); trust.textContent = "\u2713 Official Build \u00B7 SHA-256: " + hash.slice(0, 8) + "..." + hash.slice(-8) + " \u{1F4CB}"; };
+  trust.onclick = async () => {
+    clearTimeout(timer);
+    try { await navigator.clipboard.writeText(hash); } catch { trust.textContent = hash; return; }
+    trust.classList.add("ok"); trust.textContent = "\u2713 SHA-256 Copied!"; timer = setTimeout(label, 2000);
+  };
   function show(info) {
     const spans = tags.querySelectorAll("span");
     spans[0].textContent = info.tag;
     spans[2].textContent = info.mb + " MB";
     if (info.total) { const s = tags.querySelector(".dl") || tags.appendChild(el("span", "dl")); s.textContent = info.total.toLocaleString("en-US") + " downloads"; }
-    trust.replaceChildren(el("b", "", "✔ Official download"), document.createTextNode(info.sha ? " · SHA-256: " + info.sha : ""));
+    hash = /^[a-f0-9]{64}$/i.test(info.sha || "") ? info.sha : ""; trust.hidden = !hash; if (hash) { clearTimeout(timer); trust.title = hash; label(); }
     if (newer(info.tag)) reveal();
   }
   show({ tag: "v1.1.3", mb: 136, total: 0, sha: "" });
