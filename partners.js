@@ -46,7 +46,7 @@
   };
   const show = items => grid.replaceChildren(...items.map(card));
   const auroraLogo = "aurora-logo.png";
-  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: auroraLogo }];
+  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: auroraLogo, link: "https://discord.gg/fKkbkdU8kx" }];
   show(fixed);
   fetch(API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
     const items = (d.items || []).filter(p => p && p.name);
