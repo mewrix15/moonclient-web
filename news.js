@@ -19,9 +19,11 @@
   #news img{width:100%;aspect-ratio:16/9;object-fit:cover}
   #news .item b,#news .item span{padding:0 14px}
   #news small,#news .item span{color:var(--dim)}
-  #news-modal{width:min(640px,92vw);max-height:85vh;padding:0;border:1px solid var(--line);border-radius:20px;background:#12101fd9;backdrop-filter:blur(18px);color:#fff}
+  #news-modal{position:fixed;inset:0;margin:auto;height:fit-content;width:min(640px,92vw);max-height:85vh;padding:0;border:1px solid var(--line);border-radius:20px;background:#12101fd9;backdrop-filter:blur(18px);color:#fff}
   #news-modal::backdrop{background:#000a;backdrop-filter:blur(4px)}
-  #news-modal img{width:100%;display:block}
+  #news-modal img{width:100%;max-height:42vh;object-fit:contain;display:block}
+  #news-modal .actions{flex-direction:row;justify-content:flex-end;gap:10px;padding:0}
+  #news-modal .btn{padding:8px 18px;font-size:13px}
   #news-modal div{padding:20px;display:flex;flex-direction:column;gap:12px}
   #news-modal p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}`);
   document.head.append(style);
@@ -41,8 +43,9 @@
   function open(i) {
     const body = el("div");
     body.append(el("small", "", `${category(i)} • ${date(i)}`), el("h3", "", i.title), el("p", "", i.description));
-    if (https(i.link)) { const a = el("a", "btn", "Open link"); a.href = i.link; a.target = "_blank"; a.rel = "noopener noreferrer"; body.append(a); }
-    const close = el("button", "btn", "Close"); close.onclick = () => modal.close(); body.append(close);
+    const actions = el("div", "actions");
+    if (https(i.link)) { const a = el("a", "btn", "Open link"); a.href = i.link; a.target = "_blank"; a.rel = "noopener noreferrer"; actions.append(a); }
+    const close = el("button", "btn", "Close"); close.onclick = () => modal.close(); actions.append(close); body.append(actions);
     modal.replaceChildren(...[cover(i), body].filter(Boolean));
     modal.showModal();
   }
