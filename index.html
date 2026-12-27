@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:60px 0 30px}
 <header>
 <nav>
 <a class="brand" href="#"><img src="moon-logo.png" alt="">Moon Client</a>
-<a href="#features">Features</a><a href="#preview">Preview</a><a href="#server">Server</a><a href="#install">Install</a>
+<a href="#features">Features</a><a href="#preview">Preview</a><a href="#news">News</a><a href="#server">Server</a><a href="#install">Install</a>
 <a class="btn" href="https://dl.moonmc.lk/MoonClient-Setup.exe">Download</a>
 </nav>
 <div class="bar" id="msg"></div>
@@ -229,6 +229,10 @@ f.onerror=()=>{av.classList.remove("dec");f.remove()};f.src=d.decorationUrl;av.c
 .tin h3,.tin p,.tin .role{position:relative;z-index:2;text-shadow:0 1px 8px #000}
 @keyframes fxin{from{opacity:0;transform:translateY(-40px) scale(1.12)}}
 @keyframes fxfloat{to{transform:scale(1.06);filter:brightness(1.25)}}
+/* no overlap: names and roles stay readable */
+.team.deck{--gap:25cqw;--w:23.5cqw}
+@media (max-width:900px){.team.deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;height:auto}
+.team.deck>.tm,.team.deck>.tm:hover,.team.deck>.tm:focus-visible{position:relative;left:auto;top:auto;width:auto;height:auto;min-height:260px;transform:none}}
 </style>
 <dialog id="tmodal" aria-labelledby="tname"><div class="pop"><div class="tilt"><div class="tbox"><div class="tin"></div></div></div></div></dialog>
 <script>
@@ -327,12 +331,6 @@ function startSeasonFx(month) {
   if (!g) return;
   document.body.appendChild(c);
   let badge = null;
-  if (season.badge) {
-    badge = document.createElement('div');
-    badge.textContent = season.badge;
-    badge.style.cssText = 'position:fixed;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:none;z-index:9999;padding:2px 14px;border-radius:99px;font:600 12px/18px sans-serif;color:#fff;background:rgba(20,12,44,.85);border:1px solid rgba(255,215,0,.45);white-space:nowrap;';
-    document.body.appendChild(badge);
-  }
 
   let W = 0, H = 0;
   const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
