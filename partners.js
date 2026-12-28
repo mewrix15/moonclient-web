@@ -37,6 +37,8 @@
     c.append(el("span", "top", "\u2726 OFFICIAL PARTNER"), ring, el("h3", "", p.name));
     if (p.tag && key(p.tag) !== "official partner") c.append(el("span", "pill", p.tag));
     c.append(el("p", "", p.description || about[key(p.name)] || "An official partner of Moon Client and the MoonMC community."));
+    if (/aurora/i.test(p.name)) c.append(el("span", "pill", "30% OFF \u00b7 Code: Moon2026"));
+    if (/404/.test(p.name)) c.append(el("span", "pill", "Code: Moon2026"));
     const link = https(p.link);
     if (link) {
       const a = el("a", "go", /discord\.(gg|com)|\/\/discord\./i.test(link) ? "Join Discord \u2197" : "Visit Website \u2197");
