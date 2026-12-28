@@ -110,7 +110,7 @@
     hash = /^[a-f0-9]{64}$/i.test(info.sha || "") ? info.sha : ""; trust.hidden = !hash; if (hash) { clearTimeout(timer); trust.title = hash; label(); }
     if (newer(info.tag)) reveal();
   }
-  show({ tag: "v1.1.3", mb: 136, total: 0, sha: "" });
+  show({ tag: "v1.1.4", mb: 135, total: 0, sha: "" });
   const KEY = "moon-release";
   try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) show(old); } catch {}
   fetch("https://api.github.com/repos/mewrix15/moon-news/releases?per_page=100").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((all) => {
