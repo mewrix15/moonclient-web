@@ -17,6 +17,7 @@
   #partners .ring>*{width:100%;height:100%;border-radius:20px;object-fit:cover;background:#100d22;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
   #partners h3{margin:4px 0 0;font-size:20px}
   #partners .pill{font-size:12px;font-weight:600;color:#ddd6fe;background:#8b5cf626;border:1px solid #a78bfa66;border-radius:99px;padding:4px 14px;box-shadow:0 0 14px #8b5cf640}
+  #partners button.pill{font-family:inherit;cursor:pointer}
   #partners p{margin:0;font-size:13.5px;line-height:1.55;opacity:.78}
   #partners .go{margin-top:auto;align-self:stretch;padding:11px 16px;border-radius:14px;font-weight:700;text-decoration:none;color:#1a1036;background:linear-gradient(135deg,#fde68a,#f59e0b)}
   #partners .go:hover{filter:brightness(1.08)}
@@ -38,7 +39,14 @@
     if (p.tag && key(p.tag) !== "official partner") c.append(el("span", "pill", p.tag));
     c.append(el("p", "", p.description || about[key(p.name)] || "An official partner of Moon Client and the MoonMC community."));
     if (/aurora/i.test(p.name)) c.append(el("span", "pill", "30% OFF \u00b7 Code: Moon2026"));
-    if (/404/.test(p.name)) c.append(el("span", "pill", "15% OFF \u00b7 Code: MoonMc404"));
+    if (/404/.test(p.name)) {
+      const code = el("button", "pill copycode", "15% OFF \u00b7 Code: MoonMc404 \u{1F4CB}"); code.type = "button";
+      code.onclick = async () => {
+        try { await navigator.clipboard.writeText("MoonMc404"); code.textContent = "\u2713 Code copied!"; } catch { code.textContent = "Code: MoonMc404"; return; }
+        setTimeout(() => { code.textContent = "15% OFF \u00b7 Code: MoonMc404 \u{1F4CB}"; }, 2000);
+      };
+      c.append(el("p", "", "Founder: KEVIN $$"), code);
+    }
     const link = /404/.test(p.name) ? "https://discord.gg/vyQhcgBbHm" : https(p.link);
     if (link) {
       const a = el("a", "go", /discord\.(gg|com)|\/\/discord\./i.test(link) ? "Join Discord \u2197" : "Visit Website \u2197");
@@ -48,7 +56,7 @@
   };
   const show = items => grid.replaceChildren(...items.map(card));
   const auroraLogo = "aurora-logo.png";
-  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: auroraLogo, link: "https://discord.gg/fKkbkdU8kx" }];
+  const fixed = [{ name: "Aurora Cloud\u2122", tag: "Cloud & Game Hosting", description: "High-performance cloud & Minecraft server hosting powering MoonMC Network.", image: auroraLogo, link: "https://discord.gg/fKkbkdU8kx" }, { name: "404 Store", tag: "VPN & Digital Store", link: "https://discord.gg/vyQhcgBbHm" }];
   show(fixed);
   fetch(API).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
     const items = (d.items || []).filter(p => p && p.name);

@@ -99,6 +99,7 @@
     const [a, b, c] = tag.replace(/^v/, "").split(".").map(Number);
     if (shown115 || !(a > 1 || (a === 1 && (b > 1 || (b === 1 && c >= 5))))) return;
     shown115 = true;
+    pane("Modpacks").querySelector("p").textContent = "One-click Modrinth modpacks, ready in v1.1.5. Popular right now:";
     const notes = el("section"), box = el("div", "card"), list = el("ul");
     ["Friend chat, game invites and Share Server", "Events, giveaways and feature voting", "Safe Mode, RAM presets and game file repair", "Player profiles and music player", "Play offline after one online launch"].forEach((t) => list.append(el("li", "", t)));
     box.append(list); notes.append(el("h2", "", "Latest Patch Notes (v1.1.5)"), box);
