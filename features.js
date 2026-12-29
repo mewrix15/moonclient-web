@@ -93,6 +93,18 @@
     pane("Modpacks").querySelector("p").textContent = "One-click Modrinth modpacks. Popular right now:";
   }
 
+  /* 1.1.5 notes: shown only once that release is public */
+  let shown115 = false;
+  function reveal115(tag) {
+    const [a, b, c] = tag.replace(/^v/, "").split(".").map(Number);
+    if (shown115 || !(a > 1 || (a === 1 && (b > 1 || (b === 1 && c >= 5))))) return;
+    shown115 = true;
+    const notes = el("section"), box = el("div", "card"), list = el("ul");
+    ["Friend chat, game invites and Share Server", "Events, giveaways and feature voting", "Safe Mode, RAM presets and game file repair", "Player profiles and music player", "Play offline after one online launch"].forEach((t) => list.append(el("li", "", t)));
+    box.append(list); notes.append(el("h2", "", "Latest Patch Notes (v1.1.5)"), box);
+    $("#features").after(notes);
+  }
+
   const tags = $(".row.tags"), trust = el("button", "sha");
   trust.type = "button"; trust.hidden = true; tags.after(trust);
   let hash = "", timer = 0;
@@ -105,6 +117,9 @@
   function show(info) {
     const spans = tags.querySelectorAll("span");
     spans[0].textContent = info.tag;
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((n) => {
+      try { const d = JSON.parse(n.textContent); if (d["@type"] === "SoftwareApplication") { d.softwareVersion = info.tag.replace(/^v/, ""); n.textContent = JSON.stringify(d); } } catch {}
+    });
     spans[2].textContent = info.mb + " MB";
     if (info.total) { const s = tags.querySelector(".dl") || tags.appendChild(el("span", "dl")); s.textContent = info.total.toLocaleString("en-US") + " downloads"; }
     hash = /^[a-f0-9]{64}$/i.test(info.sha || "") ? info.sha : ""; trust.hidden = !hash; if (hash) { clearTimeout(timer); trust.title = hash; label(); }
@@ -119,6 +134,7 @@
     const last = live.find((r) => exe(r));
     if (!last) return;
     const a = exe(last);
+    reveal115(last.tag_name);
     const info = { tag: last.tag_name, mb: Math.round(a.size / 1048576), total: live.reduce((n, r) => n + (exe(r) ? exe(r).download_count : 0), 0), sha: (a.digest || "").replace("sha256:", "") };
     show(info);
     try { localStorage.setItem(KEY, JSON.stringify(info)); } catch {}
