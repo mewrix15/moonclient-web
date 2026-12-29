@@ -104,6 +104,43 @@
     ["Friend chat, game invites and Share Server", "Events, giveaways and feature voting", "Safe Mode, RAM presets and game file repair", "Player profiles and music player", "Play offline after one online launch"].forEach((t) => list.append(el("li", "", t)));
     box.append(list); notes.append(el("h2", "", "Latest Patch Notes (v1.1.5)"), box);
     $("#features").after(notes);
+    highlight115();
+  }
+
+  /* 1.1.5 highlight card + 4-page showcase; called by reveal115 */
+  function highlight115() {
+    const pages = [
+      ["\u26A1 Performance & Care", ["RAM presets, Safe Mode and Repair game files", "Disk cleanup and space check", "Battery saver and FPS history"]],
+      ["\u{1F9E9} Mods & Library", ["One-click Modrinth modpacks", "Datapack and schematic managers, resource pack ordering", "Mod conflict badges, favorites and pack share codes", "All releases from 1.8 in the Library"]],
+      ["\u{1F91D} Social & Community", ["Friend chat, game invites and Share Server", "Events, giveaways and feature voting", "Player profiles, news author cards and per-account friends", "Do Not Disturb and offline banner"]],
+      ["\u{1F3A8} Look & Sound", ["Music player", "Accent color, compact mode and UI scale", "Playtime per setup", "Play offline after one online launch"]]];
+    document.head.append(el("style", "", `
+    .hl115{display:block;width:min(100% - 32px,900px);margin:24px auto;padding:26px;border-radius:22px;border:1px solid #a78bfa;background:linear-gradient(135deg,#2e1065,#0c1e3a);color:#fff;font:inherit;text-align:center;cursor:pointer;box-shadow:0 0 34px #8b5cf666}
+    .hl115 b{display:block;font-size:24px;margin:6px 0}.hl115:hover,.hl115:focus-visible{box-shadow:0 0 48px #8b5cf6aa}
+    #dlg115{margin:auto;width:min(92vw,520px);padding:24px;border-radius:20px;border:1px solid #a78bfa;background:#110d24;color:#fff}
+    #dlg115::backdrop{background:#000b}#dlg115 ul{padding-left:20px;line-height:1.8;min-height:200px}
+    #dlg115 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    #dlg115 button{background:#ffffff12;border:1px solid #a78bfa66;border-radius:99px;padding:7px 16px;color:#fff;font:inherit;cursor:pointer}#dlg115 button:disabled{opacity:.35;cursor:default}`));
+    const open = el("button", "hl115"), dlg = el("dialog"), title = el("h3"), list = el("ul"), nav = el("div", "nav"), count = el("span");
+    open.type = "button"; dlg.id = "dlg115"; dlg.setAttribute("aria-label", "What's new in v1.1.5");
+    open.append(el("span", "", "\u2728 NEW"), el("b", "", "What\u2019s New in Moon Client v1.1.5"), el("span", "", "Everything added since v1.1.4. Click to explore \u2192"));
+    let page = 0;
+    const btn = (text, fn) => { const b = el("button", "", text); b.type = "button"; b.onclick = fn; return b; };
+    const draw = () => {
+      title.textContent = pages[page][0];
+      list.replaceChildren(...pages[page][1].map((t) => el("li", "", t)));
+      count.textContent = page + 1 + " / " + pages.length;
+      prev.disabled = page === 0; next.disabled = page === pages.length - 1;
+    };
+    const go = (step) => { page = Math.min(pages.length - 1, Math.max(0, page + step)); draw(); };
+    const prev = btn("\u2190 Back", () => go(-1)), next = btn("Next \u2192", () => go(1));
+    nav.append(prev, count, next, btn("Close", () => dlg.close()));
+    dlg.append(title, list, nav);
+    dlg.onkeydown = (e) => { if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); };
+    dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+    open.onclick = () => { page = 0; draw(); dlg.showModal(); };
+    $("#features").before(open);
+    document.body.append(dlg);
   }
 
   const tags = $(".row.tags"), trust = el("button", "sha");
