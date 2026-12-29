@@ -59,6 +59,11 @@
       const a = el("a", "go", /discord\.(gg|com)|\/\/discord\./i.test(link) ? "Join Discord \u2197" : "Visit Website \u2197");
       a.href = link; a.target = "_blank"; a.rel = "noopener noreferrer"; foot.append(a);
     }
+    const site = /aurora/i.test(p.name) ? "https://slpvpclub.netlify.app/" : "";
+    if (site && site !== link) {
+      const w = el("a", "go", "Visit Website \u2197");
+      w.href = site; w.target = "_blank"; w.rel = "noopener noreferrer"; foot.append(w);
+    }
     c.append(body, foot);
     return c;
   };
