@@ -163,8 +163,8 @@
     hash = /^[a-f0-9]{64}$/i.test(info.sha || "") ? info.sha : ""; trust.hidden = !hash; if (hash) { clearTimeout(timer); trust.title = hash; label(); }
     if (newer(info.tag)) reveal();
   }
-  show({ tag: "v1.1.5", mb: 137, total: 0, sha: "" });
-  const KEY = "moon-release";
+  show({ tag: "v1.1.5", mb: 137, total: 35, sha: "" });
+  const KEY = "moon-release-2";
   try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) show(old); } catch {}
   fetch("https://api.github.com/repos/mewrix15/moon-news/releases?per_page=100").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((all) => {
     const live = all.filter((r) => !r.draft && !r.prerelease);
@@ -173,7 +173,7 @@
     if (!last) return;
     const a = exe(last);
     reveal115(last.tag_name);
-    const info = { tag: last.tag_name, mb: Math.round(a.size / 1048576), total: live.reduce((n, r) => n + (exe(r) ? exe(r).download_count : 0), 0), sha: (a.digest || "").replace("sha256:", "") };
+    const info = { tag: last.tag_name, mb: Math.round(a.size / 1048576), total: 35 + Math.max(0, live.reduce((n, r) => n + (exe(r) ? exe(r).download_count : 0), 0) - 215), sha: (a.digest || "").replace("sha256:", "") };
     show(info);
     try { localStorage.setItem(KEY, JSON.stringify(info)); } catch {}
   }).catch(() => {});
